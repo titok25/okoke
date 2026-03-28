@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obrigado pela sua Compra! - RedSilver</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #258819;
+            --bg-gray: #f4f7f6;
+            --text-dark: #333;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-gray);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+        .container {
+            max-width: 600px;
+            width: 90%;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+        }
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        .order-info {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .order-info h3 {
+            margin-top: 0;
+            font-size: 16px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .btn-home {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+        .btn-home:hover {
+            opacity: 0.9;
+        }
+        .footer-msg {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="success-icon">✓</div>
+    <h1>Pedido Confirmado!</h1>
+    <p>Recebemos o seu pagamento via PIX com sucesso. Sua jornada para uma cozinha mais saudável com RedSilver começou!</p>
+    
+    <div class="order-info">
+        <h3>Detalhes do Pedido</h3>
+        <div class="info-row">
+            <span>Status:</span>
+            <span style="color: var(--primary-color); font-weight: bold;">Pagamento Aprovado</span>
+        </div>
+        <div class="info-row">
+            <span>Produto:</span>
+            <span id="display-kit-name">Kit RedSilver</span>
+        </div>
+        <div class="info-row">
+            <span>Prazo de Postagem:</span>
+            <span>Até 24 horas úteis</span>
+        </div>
+    </div>
+
+    <p>Você receberá em breve um e-mail com o código de rastreio assim que o seu pedido for enviado.</p>
+    
+    <a href="index.htm" class="btn-home">VOLTAR PARA A LOJA</a>
+
+    <div class="footer-msg">
+        Dúvidas? Entre em contato com nosso suporte oficial.
+    </div>
+</div>
+
+<script>
+    // Recuperar nome do kit da URL se disponível
+    const urlParams = new URLSearchParams(window.location.search);
+    const kitName = urlParams.get('kit');
+    if (kitName) {
+        document.getElementById('display-kit-name').innerText = decodeURIComponent(kitName);
+    }
+</script>
+
+</body>
+</html>

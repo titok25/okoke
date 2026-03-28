@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - RedSilver</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #258819;
+            --secondary-color: #ff0000;
+            --bg-dark: #1a1a1a;
+            --text-dark: #333;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+        }
+        header {
+            background-color: #3a3a3d;
+            text-align: center;
+            padding: 15px;
+        }
+        header img {
+            max-width: 200px;
+        }
+        .header-banner {
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .card-header {
+            background: #fff;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .card-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        .row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .col {
+            flex: 1;
+            min-width: 200px;
+        }
+        .payment-method {
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f0f9f0;
+            cursor: default;
+        }
+        .pix-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-finish {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-finish:hover {
+            background-color: #1e6d14;
+        }
+        .summary {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            align-items: center;
+        }
+        .summary-total {
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--primary-color);
+        }
+        .product-preview {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .product-preview img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        .product-info h4 {
+            margin: 0;
+            font-size: 16px;
+            color: #333;
+        }
+        .product-info p {
+            margin: 5px 0 0;
+            font-size: 14px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        #pix-result {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        #qrcode-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        #pix-code {
+            background: #f9f9f9;
+            padding: 15px;
+            border: 1px dashed var(--primary-color);
+            margin: 20px 0;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            display: none;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .col { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="assets/img/redsilver_logo-v%3D2.png" alt="RedSilver Logo">
+</header>
+
+<div class="header-banner">
+    OFERTA ESPECIAL! TERMINA EM <span id="timer">09:59</span>
+</div>
+
+<div class="container">
+    <div id="checkout-content">
+        <form id="checkout-form">
+            <div class="card">
+                <div class="card-header">
+                    <h3>1. Dados Pessoais</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" id="name" name="name" required placeholder="Ex: Marcos Silva">
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label>E-mail</label>
+                                <input type="email" id="email" name="email" required placeholder="Ex: joaosouza@gmail.com">
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label>Celular com DDD</label>
+                                <input type="text" id="phone" name="phone" required placeholder="(21) 99999-1234">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>CPF</label>
+                        <input type="text" id="cpf" name="cpf" required placeholder="Ex: 123.456.789-12">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>2. Endereço de Entrega</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col" style="flex: 0 0 150px;">
+                            <div class="form-group">
+                                <label>CEP</label>
+                                <input type="text" id="cep" name="cep" required placeholder="00000-000">
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label>Endereço</label>
+                                <input type="text" id="street" name="street" required readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label>Número</label>
+                                <input type="text" id="number" name="number" required>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label>Complemento</label>
+                                <input type="text" id="complement" name="complement">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Bairro</label>
+                        <input type="text" id="neighborhood" name="neighborhood" required readonly>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label>Cidade</label>
+                                <input type="text" id="city" name="city" required readonly>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label>Estado</label>
+                                <input type="text" id="state" name="state" required readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>3. Forma de Pagamento</h3>
+                </div>
+                <div class="card-body">
+                    <div class="payment-method">
+                        <div class="pix-icon">X</div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--primary-color);">PIX</div>
+                            <div style="font-size: 12px; color: #666;">Aprovação imediata</div>
+                        </div>
+                        <div style="margin-left: auto; background: var(--primary-color); color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px;">5% DESCONTO</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary">
+                <div class="product-preview">
+                    <img id="summary-kit-img" src="" alt="Produto">
+                    <div class="product-info">
+                        <h4 id="summary-kit-name">Carregando...</h4>
+                        <p id="summary-kit-price">R$ 0,00</p>
+                    </div>
+                </div>
+                <div class="summary-item">
+                    <span>Subtotal:</span>
+                    <span id="summary-subtotal">R$ 0,00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Frete:</span>
+                    <span style="color: var(--primary-color); font-weight: bold;">GRÁTIS</span>
+                </div>
+                <div class="summary-item summary-total">
+                    <span>Total:</span>
+                    <span id="summary-total-value">R$ 0,00</span>
+                </div>
+                <button type="submit" class="btn-finish" id="btn-submit">
+                    <span class="btn-text">FINALIZAR PAGAMENTO</span>
+                    <div class="spinner" id="btn-spinner"></div>
+                    <span class="loading-text" id="btn-loading-text">Gerando pagamento...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div id="pix-result" class="card">
+        <div class="card-body">
+            <h2 style="color: var(--primary-color);">PIX Gerado!</h2>
+            <p>Escaneie o QR Code ou copie o código abaixo para pagar:</p>
+            
+            <div id="qrcode-container">
+                <div id="qrcode"></div>
+            </div>
+
+            <div id="pix-code" title="Clique para copiar"></div>
+            <button class="btn-finish" onclick="copyPix()">COPIAR CÓDIGO PIX</button>
+            <p style="font-size: 12px; color: #999; margin-top: 15px;">Após o pagamento, seu pedido será processado automaticamente.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $('#phone').mask('(00) 00000-0000');
+        $('#cpf').mask('000.000.000-00');
+        $('#cep').mask('00000-000');
+
+        let time = 599;
+        setInterval(() => {
+            let min = Math.floor(time / 60);
+            let sec = time % 60;
+            $('#timer').text(`${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`);
+            if (time > 0) time--;
+        }, 1000);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const amount = parseFloat(urlParams.get('amount')) || 0;
+        const kitName = urlParams.get('kit') || 'Kit RedSilver';
+        const kitImg = urlParams.get('img') || '';
+        
+        $('#summary-kit-name').text(kitName);
+        const formattedPrice = 'R$ ' + amount.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+        $('#summary-kit-price').text(formattedPrice);
+        $('#summary-subtotal').text(formattedPrice);
+        $('#summary-total-value').text(formattedPrice);
+        if (kitImg) $('#summary-kit-img').attr('src', kitImg);
+
+        $('#cep').on('blur', function() {
+            var cep = $(this).val().replace(/\D/g, '');
+            if (cep.length === 8) {
+                $.getJSON(`https://viacep.com.br/ws/${cep}/json/`, function(data) {
+                    if (!data.erro) {
+                        $('#street').val(data.logradouro);
+                        $('#neighborhood').val(data.bairro);
+                        $('#city').val(data.localidade);
+                        $('#state').val(data.uf);
+                        $('#number').focus();
+                    }
+                });
+            }
+        });
+
+        $('#checkout-form').on('submit', async function(e) {
+            e.preventDefault();
+            
+            $('#btn-submit').prop('disabled', true);
+            $('.btn-text').hide();
+            $('#btn-spinner').show();
+            $('#btn-loading-text').show();
+
+            const payload = {
+                amount: amount,
+                customer: {
+                    name: $('#name').val(),
+                    email: $('#email').val(),
+                    phone: $('#phone').val().replace(/\D/g, ''),
+                    document: $('#cpf').val().replace(/\D/g, ''),
+                    address: {
+                        street: $('#street').val(),
+                        street_number: $('#number').val(),
+                        complementary: $('#complement').val(),
+                        neighborhood: $('#neighborhood').val(),
+                        city: $('#city').val(),
+                        state: $('#state').val(),
+                        zipcode: $('#cep').val().replace(/\D/g, '')
+                    }
+                },
+                items: [{ name: kitName, quantity: 1, unit_price: amount }]
+            };
+
+            try {
+                const response = await fetch('/api/create-pix', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                
+                if (response.status >= 400) {
+                    console.error('API Error Details:', result);
+                    alert('Erro ao processar pagamento: ' + (result.details || result.error || 'Erro desconhecido'));
+                    resetButton();
+                    return;
+                }
+                
+                let pixCode = null;
+                if (result.data && result.data.pixCode) {
+                    pixCode = result.data.pixCode;
+                } else if (result.data && result.data.pix && result.data.pix.qr_code) {
+                    pixCode = result.data.pix.qr_code;
+                }
+
+                if (pixCode) {
+                    $('#checkout-content').hide();
+                    $('#pix-result').show();
+                    $('#pix-code').text(pixCode);
+                    
+                    $('#qrcode').empty();
+                    new QRCode(document.getElementById("qrcode"), {
+                        text: pixCode,
+                        width: 220,
+                        height: 220,
+                        colorDark : "#000000",
+                        colorLight : "#ffffff",
+                        correctLevel : QRCode.CorrectLevel.H
+                    });
+                } else {
+                    alert('Erro ao gerar PIX. Tente novamente.');
+                    resetButton();
+                }
+            } catch (error) {
+                console.error('Connection Error:', error);
+                alert('Erro de conexão com o servidor.');
+                resetButton();
+            }
+        });
+
+        function resetButton() {
+            $('#btn-submit').prop('disabled', false);
+            $('.btn-text').show();
+            $('#btn-spinner').hide();
+            $('#btn-loading-text').hide();
+        }
+    });
+
+    function copyPix() {
+        const code = $('#pix-code').text();
+        navigator.clipboard.writeText(code).then(() => alert('Código PIX copiado!'));
+    }
+</script>
+
+</body>
+</html>

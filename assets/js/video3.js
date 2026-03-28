@@ -1,0 +1,48 @@
+var tag = document.createElement('script');
+tag.src = "https://www.youtube.com/player_api";
+var firstScriptTag = document.getElementsByTagName('script')[0];
+firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+var ytVideoID = null;
+var player = null;
+
+$('.feature-modal-btn').on('click', function(e){
+    var btn = $(this);
+    ytVideoID = btn.data('ytvideoid');
+});
+
+$(document).on(
+    'closed.zf.reveal', function () {
+        if (player) {
+            player.destroy();
+        }
+        $('#meuVideo .flex-video iframe').remove();
+        $('#meuVideo .flex-video').append('<div id="feature-video"></div>');
+    }
+);
+
+$(document).on(
+    'open.zf.reveal', function () {
+        if (ytVideoID) {
+            adicionarYoutube(ytVideoID);
+        }
+    }
+);
+
+function adicionarYoutube(ytVideoID){
+    var fe = document.getElementById("feature-video");
+    player = new YT.Player(fe, {
+        width: '800',
+        videoId: ytVideoID,
+        playerVars: {
+            rel: 0,
+            theme: 'light',
+            showinfo: 0,
+            showsearch: 0,
+            autoplay: 1,
+            autohide: 1,
+            modestbranding: 1
+        },
+        events: {}
+    });
+}
